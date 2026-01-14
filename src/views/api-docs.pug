@@ -1,0 +1,204 @@
+doctype html
+html(lang='ro')
+  head
+    meta(charset='UTF-8')
+    meta(name='viewport', content='width=device-width, initial-scale=1.0')
+    title Documentație API - PDF to Word Converter
+    style.
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 2rem;
+        color: #333;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+      }
+      .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        text-align: center;
+      }
+      .header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+      }
+      .header p {
+        opacity: 0.9;
+        font-size: 1.1rem;
+      }
+      .content {
+        padding: 2rem;
+      }
+      .section {
+        margin-bottom: 3rem;
+      }
+      .section-title {
+        font-size: 1.8rem;
+        color: #667eea;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 3px solid #667eea;
+      }
+      .route-card {
+        background: #f8f9fa;
+        border-left: 4px solid #667eea;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+      .route-card:hover {
+        transform: translateX(5px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+      .route-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+      }
+      .method-badge {
+        padding: 0.4rem 0.8rem;
+        border-radius: 6px;
+        font-weight: bold;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        color: white;
+        min-width: 70px;
+        text-align: center;
+      }
+      .method-get { background: #10b981; }
+      .method-post { background: #3b82f6; }
+      .method-put { background: #f59e0b; }
+      .method-delete { background: #ef4444; }
+      .method-patch { background: #8b5cf6; }
+      .route-path {
+        font-family: 'Courier New', monospace;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #1f2937;
+        flex: 1;
+      }
+      .route-desc {
+        color: #6b7280;
+        margin-bottom: 1rem;
+        line-height: 1.6;
+      }
+      .route-details {
+        background: white;
+        border-radius: 6px;
+        padding: 1rem;
+        margin-top: 1rem;
+      }
+      .detail-row {
+        display: flex;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #e5e7eb;
+      }
+      .detail-row:last-child {
+        border-bottom: none;
+      }
+      .detail-label {
+        font-weight: 600;
+        color: #4b5563;
+        min-width: 120px;
+      }
+      .detail-value {
+        color: #1f2937;
+        flex: 1;
+      }
+      .access-badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+      .access-public { background: #dbeafe; color: #1e40af; }
+      .access-private { background: #fee2e2; color: #991b1b; }
+      .example {
+        background: #1f2937;
+        color: #10b981;
+        padding: 1rem;
+        border-radius: 6px;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9rem;
+        margin-top: 0.5rem;
+        overflow-x: auto;
+      }
+      .footer {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        text-align: center;
+        color: #6b7280;
+        border-top: 1px solid #e5e7eb;
+      }
+      @media (max-width: 768px) {
+        body { padding: 1rem; }
+        .header h1 { font-size: 1.8rem; }
+        .route-header { flex-direction: column; align-items: flex-start; }
+        .method-badge { min-width: auto; }
+      }
+  body
+    .container
+      .header
+        h1 📚 Documentație API
+        p PDF to Word Converter - Toate rutele disponibile
+
+      .content
+        each section in sections
+          .section
+            h2.section-title= section.title
+            each route in section.routes
+              .route-card
+                .route-header
+                  span.method-badge(class=`method-${route.method.toLowerCase()}`)= route.method
+                  code.route-path= route.path
+                p.route-desc= route.description
+                .route-details
+                  .detail-row
+                    .detail-label Acces:
+                    .detail-value
+                      span.access-badge(class=`access-${route.access.toLowerCase()}`)= route.access === 'Public' ? '🔓 Public' : '🔒 Private'
+                  if route.params
+                    .detail-row
+                      .detail-label Parametri:
+                      .detail-value
+                        each param in route.params
+                          code(style='background: #f3f4f6; padding: 0.2rem 0.5rem; border-radius: 4px; margin-right: 0.5rem;')= param
+                  if route.headers
+                    .detail-row
+                      .detail-label Headers:
+                      .detail-value
+                        each header in route.headers
+                          code(style='background: #f3f4f6; padding: 0.2rem 0.5rem; border-radius: 4px; margin-right: 0.5rem;')= header
+                  if route.body
+                    .detail-row
+                      .detail-label Body:
+                      .detail-value
+                        code(style='background: #f3f4f6; padding: 0.2rem 0.5rem; border-radius: 4px;')= route.body
+                  if route.example
+                    .detail-row
+                      .detail-label Exemplu:
+                      .detail-value
+                        .example= route.example
+
+      .footer
+        p
+          | Generat automat •
+          = new Date().toLocaleString('ro-RO')
+          |  • Versiune 1.0.0

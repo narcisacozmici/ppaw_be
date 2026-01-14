@@ -1,0 +1,199 @@
+doctype html
+html(lang='ro')
+  head
+    meta(charset='UTF-8')
+    meta(name='viewport', content='width=device-width, initial-scale=1.0')
+    title Conversii - PDF to Word Converter
+    style.
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 2rem;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+      }
+      .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        text-align: center;
+      }
+      .header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+      }
+      .nav {
+        background: #f8f9fa;
+        padding: 1rem 2rem;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        gap: 1rem;
+      }
+      .nav a {
+        padding: 0.5rem 1rem;
+        text-decoration: none;
+        color: #667eea;
+        border-radius: 6px;
+        transition: background 0.2s;
+      }
+      .nav a:hover, .nav a.active {
+        background: #667eea;
+        color: white;
+      }
+      .content {
+        padding: 2rem;
+      }
+      .conversions-grid {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      }
+      .conversion-card {
+        background: #f8f9fa;
+        border-left: 4px solid #667eea;
+        border-radius: 8px;
+        padding: 1.5rem;
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+      .conversion-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      }
+      .conversion-card h3 {
+        color: #1f2937;
+        margin-bottom: 0.5rem;
+        word-break: break-word;
+      }
+      .conversion-card p {
+        color: #6b7280;
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+      }
+      .status-badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-top: 0.5rem;
+      }
+      .status-success {
+        background: #d1fae5;
+        color: #065f46;
+      }
+      .status-pending {
+        background: #fef3c7;
+        color: #92400e;
+      }
+      .status-failed {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .btn {
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-block;
+        margin-top: 0.5rem;
+        margin-right: 0.5rem;
+      }
+      .btn-success {
+        background: #10b981;
+        color: white;
+      }
+      .btn-success:hover {
+        background: #059669;
+      }
+      .btn-danger {
+        background: #ef4444;
+        color: white;
+      }
+      .btn-danger:hover {
+        background: #dc2626;
+      }
+      .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #6b7280;
+      }
+      .empty-state svg {
+        width: 64px;
+        height: 64px;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+      }
+  body
+    .container
+      .header
+        h1 📋 Lista Conversii
+        p Toate conversiile pentru utilizatorul selectat
+
+      .nav
+        a(href='/converter') Conversie PDF
+        a.active(href='/converter/conversions') Lista Conversii
+        a(href='/api/docs') Documentație API
+
+      .content
+        if message
+          div.alert(class=`alert-${message.type}`, style='margin-bottom: 1rem;')= message.text
+
+        if userId
+          p(style='margin-bottom: 1rem; color: #6b7280;')
+            | Afișare conversii pentru:
+            strong= userId
+            |
+            a(href='/converter/conversions', style='color: #667eea;') (Schimbă utilizatorul)
+        else
+          form(style='margin-bottom: 2rem; padding: 1.5rem; background: #f8f9fa; border-radius: 8px;')
+            label(style='display: block; margin-bottom: 0.5rem; font-weight: 600;') Introdu User ID:
+            input(type='text', name='userId', placeholder='user_xxx', required, style='width: 100%; padding: 0.75rem; border: 2px solid #e5e7eb; border-radius: 8px; margin-bottom: 1rem;')
+            button.btn.btn-primary(type='submit', formaction='/converter/conversions', formmethod='GET') Vezi Conversii
+
+        if conversions && conversions.length > 0
+          .conversions-grid
+            each conversion in conversions
+              .conversion-card
+                h3= conversion.original_filename
+                p
+                  | ID:
+                  strong= conversion.id
+                p
+                  | Dimensiune:
+                  strong= (conversion.file_size / 1024).toFixed(2) + ' KB'
+                p
+                  | Creat:
+                  strong= new Date(conversion.created_at).toLocaleString('ro-RO')
+                if conversion.converted_filename
+                  p
+                    | Convertit:
+                    strong= conversion.converted_filename
+                span.status-badge(class=`status-${conversion.status}`)= conversion.status
+                div(style='margin-top: 1rem;')
+                  if conversion.status === 'success'
+                    a.btn.btn-success(href=`/api/conversions/${conversion.id}/download`, target='_blank') Descarcă
+                  form(style='display: inline;', method='POST', action=`/api/conversions/${conversion.id}/delete`)
+                    input(type='hidden', name='userId', value=userId)
+                    button.btn.btn-danger(type='submit', onclick='return confirm("Ești sigur că vrei să ștergi această conversie?")') Șterge
+        else
+          .empty-state
+            svg(fill='none', stroke='currentColor', viewBox='0 0 24 24')
+              path(stroke-linecap='round', stroke-linejoin='round', stroke-width='2', d='M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z')
+            h2(style='margin-bottom: 0.5rem;') Nu există conversii
+            p Fă o conversie sau simulează una pentru a vedea rezultatele aici.

@@ -1,0 +1,46 @@
+#!/bin/bash
+
+# Script bash pentru rularea unei migrații specifice
+# Utilizare: ./scripts/run-migration.sh 002
+
+if [ -z "$1" ]; then
+    echo "❌ Eroare: Trebuie să specifici numărul migrației"
+    echo "📖 Utilizare: ./scripts/run-migration.sh <număr_migrație>"
+    echo "📁 Exemple:"
+    echo "   ./scripts/run-migration.sh 001"
+    echo "   ./scripts/run-migration.sh 002"
+    exit 1
+fi
+
+MIGRATION_NUMBER=$1
+DB_HOST=${DB_HOST:-localhost}
+DB_PORT=${DB_PORT:-8338}
+DB_NAME=${DB_NAME:-narcisa_ioana_db}
+DB_USER=${DB_USER:-postgres}
+
+# Găsește fișierul de migrație
+MIGRATION_FILE=$(find src/database/migrations -name "${MIGRATION_NUMBER}_*.sql" | head -n 1)
+
+if [ -z "$MIGRATION_FILE" ]; then
+    echo "❌ Nu s-a găsit nicio migrație cu numărul '$MIGRATION_NUMBER'"
+    echo "📁 Migrații disponibile:"
+    ls -1 src/database/migrations/*.sql | sed 's|.*/||' | sed 's|^\([0-9]*\)_.*|\1|' | sort -u | while read num; do
+        echo "   - $num"
+    done
+    exit 1
+fi
+
+MIGRATION_NAME=$(basename "$MIGRATION_FILE")
+
+echo "🔧 Rulând migrația: $MIGRATION_NAME"
+echo "📊 Baza de date: $DB_NAME pe $DB_HOST:$DB_PORT"
+
+# Rulează migrația
+psql -h $DB_HOST -p $DB_PORT -U $DB_USER -d $DB_NAME -f "$MIGRATION_FILE"
+
+if [ $? -eq 0 ]; then
+    echo "✅ Migrația '$MIGRATION_NAME' a fost rulată cu succes!"
+else
+    echo "❌ Eroare la rularea migrației '$MIGRATION_NAME'"
+    exit 1
+fi

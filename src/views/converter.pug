@@ -1,0 +1,373 @@
+doctype html
+html(lang='ro')
+  head
+    meta(charset='UTF-8')
+    meta(name='viewport', content='width=device-width, initial-scale=1.0')
+    title PDF to Word Converter - Demo PUG
+    style.
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 2rem;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+      }
+      .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        text-align: center;
+      }
+      .header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+      }
+      .header p {
+        opacity: 0.9;
+        font-size: 1.1rem;
+      }
+      .nav {
+        background: #f8f9fa;
+        padding: 1rem 2rem;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        gap: 1rem;
+      }
+      .nav a {
+        padding: 0.5rem 1rem;
+        text-decoration: none;
+        color: #667eea;
+        border-radius: 6px;
+        transition: background 0.2s;
+      }
+      .nav a:hover, .nav a.active {
+        background: #667eea;
+        color: white;
+      }
+      .content {
+        padding: 2rem;
+      }
+      .section {
+        margin-bottom: 2rem;
+      }
+      .section-title {
+        font-size: 1.5rem;
+        color: #667eea;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #e5e7eb;
+      }
+      .upload-area {
+        border: 3px dashed #667eea;
+        border-radius: 12px;
+        padding: 3rem;
+        text-align: center;
+        background: #f8f9fa;
+        transition: all 0.3s;
+        cursor: pointer;
+      }
+      .upload-area:hover {
+        background: #e9ecef;
+        border-color: #764ba2;
+      }
+      .upload-area.dragover {
+        background: #e0e7ff;
+        border-color: #10b981;
+      }
+      .form-group {
+        margin-bottom: 1.5rem;
+      }
+      label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: #374151;
+      }
+      input[type="text"], input[type="number"], input[type="file"] {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: border-color 0.2s;
+      }
+      input:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+      .btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-block;
+      }
+      .btn-primary {
+        background: #667eea;
+        color: white;
+      }
+      .btn-primary:hover {
+        background: #5568d3;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+      }
+      .btn-danger {
+        background: #ef4444;
+        color: white;
+      }
+      .btn-danger:hover {
+        background: #dc2626;
+      }
+      .btn-success {
+        background: #10b981;
+        color: white;
+      }
+      .btn-success:hover {
+        background: #059669;
+      }
+      .conversions-list {
+        display: grid;
+        gap: 1rem;
+      }
+      .conversion-card {
+        background: #f8f9fa;
+        border-left: 4px solid #667eea;
+        border-radius: 8px;
+        padding: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: transform 0.2s;
+      }
+      .conversion-card:hover {
+        transform: translateX(5px);
+      }
+      .conversion-info {
+        flex: 1;
+      }
+      .conversion-info h3 {
+        color: #1f2937;
+        margin-bottom: 0.5rem;
+      }
+      .conversion-info p {
+        color: #6b7280;
+        font-size: 0.9rem;
+      }
+      .conversion-actions {
+        display: flex;
+        gap: 0.5rem;
+      }
+      .alert {
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+      }
+      .alert-success {
+        background: #d1fae5;
+        color: #065f46;
+        border: 1px solid #10b981;
+      }
+      .alert-error {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #ef4444;
+      }
+      .alert-info {
+        background: #dbeafe;
+        color: #1e40af;
+        border: 1px solid #3b82f6;
+      }
+      .method-badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-right: 0.5rem;
+      }
+      .method-get { background: #10b981; color: white; }
+      .method-post { background: #3b82f6; color: white; }
+      .method-put { background: #f59e0b; color: white; }
+      .method-delete { background: #ef4444; color: white; }
+      .api-section {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-top: 2rem;
+      }
+      .api-endpoint {
+        background: white;
+        border-left: 4px solid #667eea;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        border-radius: 6px;
+      }
+      .api-endpoint code {
+        font-family: 'Courier New', monospace;
+        color: #667eea;
+        font-weight: 600;
+      }
+  body
+    .container
+      .header
+        h1 📄 PDF to Word Converter
+        p Demo PUG - Demonstrație CRUD Operations
+
+      .nav
+        a.active(href='/converter') Conversie PDF
+        a(href='/converter/conversions') Lista Conversii
+        a(href='/api/docs') Documentație API
+
+      .content
+        if message
+          div.alert(class=`alert-${message.type}`)= message.text
+
+        .section
+          h2.section-title 🔄 CREATE - Conversie PDF to Word
+          .upload-area(onclick='document.getElementById("file").click()')
+            p(style='font-size: 1.2rem; margin-bottom: 0.5rem;') 📁 Trage PDF-ul aici sau click pentru a selecta
+            p(style='color: #6b7280;') Suportă fișiere PDF până la 50MB
+          form#uploadForm(action='/api/conversions/pdf-to-word', method='POST', enctype='multipart/form-data')
+            input#file(type='file', name='File', accept='.pdf,application/pdf', required, style='display: none;')
+            .form-group(style='margin-top: 1rem;')
+              label(for='userId') User ID (opțional):
+              input#userId(type='text', name='userId', placeholder='user_xxx')
+            button.btn.btn-primary(type='submit') Convertește PDF în Word
+
+        .section
+          h2.section-title 🎭 CREATE - Simulează Conversie
+          form#simulateForm(action='/api/conversions/simulate', method='POST')
+            .form-group
+              label(for='originalFilename') Nume fișier original:
+              input#originalFilename(type='text', name='originalFilename', placeholder='document.pdf', required)
+            .form-group
+              label(for='fileSize') Dimensiune fișier (bytes, opțional):
+              input#fileSize(type='number', name='fileSize', placeholder='102400', value='102400')
+            .form-group
+              label(for='simulateUserId') User ID (opțional):
+              input#simulateUserId(type='text', name='userId', placeholder='user_xxx')
+            button.btn.btn-primary(type='submit') Simulează Conversie
+
+        .section
+          h2.section-title 📋 READ - Lista Conversii
+          form#getConversionsForm(style='margin-bottom: 1rem;')
+            .form-group
+              label(for='getUserId') User ID:
+              input#getUserId(type='text', name='userId', placeholder='user_xxx', required)
+            button.btn.btn-success(type='button', onclick='window.location.href="/converter/conversions?userId=" + document.getElementById("getUserId").value') Vezi Conversii
+
+        .section
+          h2.section-title 🔍 READ - Obține Conversie după ID
+          form#getConversionForm(action='/converter/get', method='GET')
+            .form-group
+              label(for='conversionId') Conversion ID:
+              input#conversionId(type='number', name='id', placeholder='123', required)
+            button.btn.btn-success(type='submit') Obține Conversie
+
+          if conversion
+            .conversion-card(style='margin-top: 1rem;')
+              .conversion-info
+                h3= conversion.original_filename
+                p
+                  | ID:
+                  strong= conversion.id
+                  |  • Status:
+                  strong= conversion.status
+                  |  • User:
+                  strong= conversion.user_id || 'N/A'
+                if conversion.converted_filename
+                  p Convertit:
+                    strong= conversion.converted_filename
+                if conversion.status === 'success'
+                  a.btn.btn-success(href=`/api/conversions/${conversion.id}/download`, target='_blank', style='margin-top: 0.5rem;') Descarcă
+
+        .section
+          h2.section-title 🗑️ DELETE - Șterge Conversie
+          p(style='color: #6b7280; margin-bottom: 1rem;') Folosește butonul "Șterge" din lista de conversii pentru a șterge o conversie.
+
+        .api-section
+          h2.section-title 📚 API Endpoints Disponibile
+          .api-endpoint
+            span.method-badge.method-post POST
+            code /api/conversions/pdf-to-word
+            |  - Convertește PDF în Word
+          .api-endpoint
+            span.method-badge.method-post POST
+            code /api/conversions/simulate
+            |  - Simulează conversie
+          .api-endpoint
+            span.method-badge.method-get GET
+            code /api/conversions?userId=xxx
+            |  - Obține conversii pentru user
+          .api-endpoint
+            span.method-badge.method-get GET
+            code /api/conversions/:id/download
+            |  - Descarcă conversie
+          .api-endpoint
+            span.method-badge.method-delete DELETE
+            code /api/conversions/:id
+            |  - Șterge conversie
+
+    script.
+      // Drag and drop functionality
+      const uploadArea = document.querySelector('.upload-area');
+      const fileInput = document.getElementById('file');
+
+      if (uploadArea && fileInput) {
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+          uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+          e.preventDefault();
+          uploadArea.classList.remove('dragover');
+          if (e.dataTransfer.files.length > 0) {
+            fileInput.files = e.dataTransfer.files;
+          }
+        });
+      }
+
+      // Form submissions with fetch for better UX
+      document.getElementById('getConversionsForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const userId = formData.get('userId');
+
+        try {
+          const response = await fetch(`/api/conversions?userId=${userId}`, {
+            headers: { 'X-User-Id': userId }
+          });
+          const data = await response.json();
+
+          if (data.success) {
+            window.location.href = `/converter/conversions?userId=${userId}`;
+          } else {
+            alert('Eroare: ' + (data.message || 'Nu s-au putut încărca conversiile'));
+          }
+        } catch (error) {
+          alert('Eroare la încărcarea conversiilor');
+        }
+      });
